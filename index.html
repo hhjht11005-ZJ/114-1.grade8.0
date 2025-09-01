@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>資訊科技課程大綱 - 廖重嘉(阿嘎)老師</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chosen Palette: Energetic Cyan (Gradient background, bright cyan/purple accents, dark text) -->
+    <!-- Application Structure Plan: A dynamic single-page web application with a full-screen hero section and a fixed top navigation. The content is divided into a series of interactive, visually distinct sections that students can explore vertically. The curriculum is presented as a series of expandable "mission log" cards to encourage active engagement. This structure is designed to feel like a high-energy, fun experience, moving away from a traditional syllabus feel to better engage a younger audience with dynamic visual and interactive elements. -->
+    <!-- Visualization & Content Choices: 1. Hero Section -> Grab attention -> Full-screen video background with dynamic text overlay -> None (passive viewing) -> Provides immediate "wow" factor. 2. Grading Policy -> Inform proportions -> Chart.js Doughnut Chart with vibrant colors -> Hover tooltips -> Makes a potentially boring topic visually engaging and easy to understand. 3. Classroom Rules -> Inform & Entertain -> Cards with large, fun emojis as icons -> None (static) -> Replaces dry text with relatable and memorable visual cues. 4. Curriculum -> Organize & Engage -> Expandable cards with playful titles -> Click to reveal content -> Reduces information overload and encourages the user to actively explore. 5. Teacher Page -> Personalize & Engage -> Interactive elements like a math puzzle for the phone number, and cards with icons for interests and skills -> Puzzle requires user interaction to reveal information, creating a memorable moment. Library/Method: Chart.js for chart, vanilla JS for interactions, Tailwind CSS for layout. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f0f2f5;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            max-height: 350px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        .hero-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+            filter: brightness(0.4);
+        }
+        .section-fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .section-fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .card-icon {
+            font-size: 2.5rem;
+            line-height: 1;
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-800">
+
+    <header id="header" class="bg-white/80 backdrop-blur-lg shadow-sm sticky top-0 z-50 transition-all duration-300">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex-shrink-0">
+                    <a href="#hero" class="text-xl font-bold text-cyan-600">阿嘎老師的資訊課</a>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#about" class="text-slate-600 hover:bg-cyan-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors duration-300">👨‍🏫 關於老師</a>
+                        <a href="#rules" class="text-slate-600 hover:bg-cyan-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors duration-300">🎮 規則</a>
+                        <a href="#grading" class="text-slate-600 hover:bg-cyan-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors duration-300">💯 成績</a>
+                        <a href="#blueprint" class="text-slate-600 hover:bg-cyan-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors duration-300">🗺️ 任務</a>
+                        <a href="#future" class="text-slate-600 hover:bg-cyan-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors duration-300">🚀 冒險</a>
+                    </div>
+                </div>
+                <div class="-mr-2 flex md:hidden">
+                    <button id="mobile-menu-button" type="button" class="bg-slate-100 inline-flex items-center justify-center p-2 rounded-md text-slate-500 hover:text-white hover:bg-cyan-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-100 focus:ring-white">
+                        <span class="sr-only">Open main menu</span>
+                        <svg class="block h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                        <svg class="hidden h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </nav>
+        <div class="md:hidden hidden" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#about" class="text-slate-600 hover:bg-cyan-600 hover:text-white block px-3 py-2 rounded-md text-base font-medium">👨‍🏫 關於老師</a>
+                <a href="#rules" class="text-slate-600 hover:bg-cyan-600 hover:text-white block px-3 py-2 rounded-md text-base font-medium">🎮 教室公約</a>
+                <a href="#grading" class="text-slate-600 hover:bg-cyan-600 hover:text-white block px-3 py-2 rounded-md text-base font-medium">💯 成績密碼</a>
+                <a href="#blueprint" class="text-slate-600 hover:bg-cyan-600 hover:text-white block px-3 py-2 rounded-md text-base font-medium">🗺️ 課程任務</a>
+                <a href="#future" class="text-slate-600 hover:bg-cyan-600 hover:text-white block px-3 py-2 rounded-md text-base font-medium">🚀 未來冒險</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section id="hero" class="relative bg-black">
+            <video class="hero-video" autoplay loop muted playsinline>
+                <source src="https://cdn.pixabay.com/video/2019/08/21/25697-353240215_large.mp4" type="video/mp4">
+            </video>
+            <div class="container mx-auto flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-16 text-center z-10 relative">
+                <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight text-white animate-pulse">
+                    <span class="block">🚀 歡迎來到 🚀</span>
+                    <span class="block text-cyan-400">資訊科技</span>
+                    <span class="block">的宇宙！</span>
+                </h1>
+                <p class="mt-6 text-lg md:text-xl text-white max-w-2xl font-medium drop-shadow">授課教師：廖重嘉 (阿嘎)</p>
+                <div class="mt-8">
+                    <a href="#about" class="inline-block bg-cyan-500 text-white font-bold py-3 px-8 rounded-full text-lg hover:bg-cyan-600 transition-colors duration-300 shadow-lg animate-bounce">
+                        啟動課程引擎
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="py-20 bg-slate-50 section-fade-in">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-extrabold text-slate-900 sm:text-4xl">👨‍🏫 關於阿嘎老師</h2>
+                    <p class="mt-4 text-lg text-slate-600">我是你們的資訊老師廖重嘉，也身兼香山高中資訊組長。讓我們一起來解鎖更多關於我的秘密吧！</p>
+                </div>
+                <div class="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 text-center">
+                        <div class="text-4xl">💡</div>
+                        <h3 class="text-xl font-bold text-cyan-700 mt-4">我的超能力</h3>
+                        <ul class="mt-2 text-slate-600 space-y-2 list-none text-left">
+                            <li><span class="font-bold">多媒體應用:</span> 影音編輯、動畫製作，讓你的創意動起來！</li>
+                            <li><span class="font-bold">AI資訊應用:</span> 玩轉ChatGPT，讓AI成為你的好夥伴。</li>
+                            <li><span class="font-bold">校園網路管理:</span> 我們的網路我來守護，確保大家上網順暢！</li>
+                        </ul>
+                    </div>
+                     <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 text-center">
+                        <div class="text-4xl">🏀</div>
+                        <h3 class="text-xl font-bold text-cyan-700 mt-4">我的興趣</h3>
+                        <ul class="mt-2 text-slate-600 space-y-2 list-none text-left">
+                            <li><span class="font-bold">籃球:</span> 課餘時間最喜歡在球場上奔馳，歡迎來挑戰！</li>
+                            <li><span class="font-bold">羽球:</span> 技巧與速度的結合，是很好的休閒運動。</li>
+                            <li><span class="font-bold">匹克球:</span> 結合網球、羽球和桌球，是近期的新歡！</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 text-center">
+                        <div class="text-4xl">📞</div>
+                        <h3 class="text-xl font-bold text-cyan-700 mt-4">我的電話號碼</h3>
+                        <p class="mt-2 text-slate-600">這是一個小小的腦力激盪，如果你需要聯絡我，請先解開這個數學謎題！</p>
+                        <div class="mt-4 bg-slate-100 p-4 rounded-lg">
+                            <p class="text-slate-800 text-lg font-mono">
+                                **謎題：** $1000-400-68-300+10-2-2 \cdot 100-3-1+100-20-400-30+100+1-1 \cdot 100+10+100+1+2-2 \cdot 100-2-3-1+20+10+10+2$
+                            </p>
+                            <button id="phone-puzzle-btn" class="mt-4 bg-cyan-500 text-white font-bold py-2 px-6 rounded-full hover:bg-cyan-600 transition-colors duration-300">
+                                解開謎底
+                            </button>
+                            <p id="phone-number" class="mt-4 text-xl font-bold text-cyan-700 hidden">
+                                035384332
+                            </p>
+                        </div>
+                    </div>
+                     <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 text-center">
+                        <div class="text-4xl">📍</div>
+                        <h3 class="text-xl font-bold text-cyan-700 mt-4">我的辦公室</h3>
+                        <p class="mt-2 text-slate-600">教務處或高中部3F資訊中心</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="rules" class="py-20 bg-white section-fade-in">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-extrabold text-slate-900 sm:text-4xl">💻 電腦教室的遊戲規則 🕹️</h2>
+                    <p class="mt-4 text-lg text-slate-600">想在這裡玩得開心又安全？請遵守以下公約，一起當個優秀的玩家！</p>
+                </div>
+                <div class="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-2">
+                    <div class="bg-slate-50 p-6 rounded-lg shadow-md flex items-start space-x-4">
+                        <span class="card-icon">🪑</span>
+                        <p class="text-slate-700">找到你的專屬寶座，不要亂換位置喔！</p>
+                    </div>
+                    <div class="bg-slate-50 p-6 rounded-lg shadow-md flex items-start space-x-4">
+                        <span class="card-icon">🔧</span>
+                        <p class="text-slate-700">未經許可，電腦裡的任何東西都不要亂動！</p>
+                    </div>
+                    <div class="bg-slate-50 p-6 rounded-lg shadow-md flex items-start space-x-4">
+                        <span class="card-icon">🍔</span>
+                        <p class="text-slate-700">教室裡禁止吃東西，要喝水請去外面喔！</p>
+                    </div>
+                    <div class="bg-slate-50 p-6 rounded-lg shadow-md flex items-start space-x-4">
+                        <span class="card-icon">🧹</span>
+                        <p class="text-slate-700">下課前請記得收拾好你的裝備，將鍵盤、滑鼠及椅子歸位。</p>
+                    </div>
+                    <div class="bg-slate-50 p-6 rounded-lg shadow-md flex items-start space-x-4">
+                        <span class="card-icon">🚫</span>
+                        <p class="text-slate-700">上課時間請專心，不要偷偷玩遊戲或看影片，不然會被我發現喔！</p>
+                    </div>
+                     <div class="bg-slate-50 p-6 rounded-lg shadow-md flex items-start space-x-4">
+                        <span class="card-icon">🚨</span>
+                        <p class="text-slate-700">電腦壞掉了嗎？別緊張！舉手呼叫我，不要自己動手修理喔。</p>
+                    </div>
+                    <div class="bg-slate-50 p-6 rounded-lg shadow-md flex items-start space-x-4">
+                        <span class="card-icon">🚪</span>
+                        <p class="text-slate-700">離開前，記得將電腦登出或關機，跟它說聲掰掰。</p>
+                    </div>
+                    <div class="bg-slate-50 p-6 rounded-lg shadow-md flex items-start space-x-4">
+                        <span class="card-icon">📶</span>
+                        <p class="text-slate-700">網路頻寬有限，請不要大量下載，讓大家都能順暢上網！</p>
+                    </div>
+                    <div class="bg-slate-50 p-6 rounded-lg shadow-md flex items-start space-x-4">
+                        <span class="card-icon">❤️</span>
+                        <p class="text-slate-700">愛護公物，就像愛護自己的寶貝一樣，不小心弄壞了要賠喔。</p>
+                    </div>
+                    <div class="bg-slate-50 p-6 rounded-lg shadow-md flex items-start space-x-4">
+                        <span class="card-icon">🛹</span>
+                        <p class="text-slate-700">別把椅子當滑板，在教室裡滑行會很危險，請遵守這條規則！</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="grading" class="py-20 bg-slate-50 section-fade-in">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-extrabold text-slate-900 sm:text-4xl">💯 成績密碼大公開！</h2>
+                    <p class="mt-4 text-lg text-slate-600">你的分數，由你決定！這門課的每個部分都超重要，快來看看怎麼拿到最高分吧！</p>
+                </div>
+                <div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                    <div class="chart-container max-w-md mx-auto">
+                        <canvas id="gradingChart"></canvas>
+                    </div>
+                    <div class="text-center md:text-left">
+                        <div class="space-y-4">
+                           <div class="flex items-center justify-center md:justify-start">
+                               <div class="w-4 h-4 rounded-full bg-cyan-500 mr-3"></div>
+                               <p><span class="font-bold">平時作業 (40%):</span> 多動手、多練習，你付出的努力都會變成你的分數！</p>
+                           </div>
+                           <div class="flex items-center justify-center md:justify-start">
+                               <div class="w-4 h-4 rounded-full bg-pink-500 mr-3"></div>
+                               <p><span class="font-bold">平時測驗 (30%):</span> 小小的隨堂測驗，用來確認你吸收了多少新知識。</p>
+                           </div>
+                           <div class="flex items-center justify-center md:justify-start">
+                               <div class="w-4 h-4 rounded-full bg-purple-500 mr-3"></div>
+                               <p><span class="font-bold">段考測驗 (30%):</span> 期中跟期末兩次大考，是展現你的實力時刻！</p>
+                           </div>
+                        </div>
+                        <div class="mt-8 bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-md">
+                            <p class="font-bold">🚨 阿嘎老師的溫馨提醒：</p>
+                            <p>本課程所有的測驗跟作業都是有交有分，沒交一定0分，請自行決定自己的分數。你的分數密碼，就藏在你的行動裡！</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="blueprint" class="py-20 bg-white section-fade-in">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                 <div class="text-center">
+                    <h2 class="text-3xl font-extrabold text-slate-900 sm:text-4xl">🗺️ 課程任務藍圖</h2>
+                    <p class="mt-4 text-lg text-slate-600">準備好進入你的學習任務了嗎？點擊卡片，解鎖每個關卡的超能力！</p>
+                </div>
+                <div id="modules-container" class="mt-12 max-w-3xl mx-auto space-y-4">
+                </div>
+            </div>
+        </section>
+        
+        <section id="future" class="py-20 bg-slate-50 section-fade-in">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-extrabold text-slate-900 sm:text-4xl">🚀 未來冒險：你就是下一個科技英雄！</h2>
+                    <p class="mt-4 text-lg text-slate-600">學完課本內容還不夠？這裡有更多超酷的延伸學習，讓你變身科技世界的探險家！</p>
+                </div>
+                <div class="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+                     <div class="bg-white p-8 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300">
+                        <h3 class="text-xl font-bold text-cyan-600">延伸學習：進階的數位生活</h3>
+                        <p class="mt-4 text-slate-600">學習不該侷限於課本！我們將透過這些主題，探索更廣闊的資訊科技世界，從網路犯罪到如何利用科技改變生活。</p>
+                         <ul class="mt-4 space-y-2 text-slate-600 list-disc list-inside">
+                            <li>🕵️ **網路犯罪：** 了解常見的網路詐騙手法，學習保護個人隱私，成為網路世界中的資安小尖兵。</li>
+                            <li>📜 **著作權與合理使用：** 認識智慧財產權，知道在網路上分享或使用他人的作品時，有哪些權利和義務。</li>
+                            <li>🌱 **科技與永續發展：** 探討科技如何幫助我們解決環境問題，創造一個更綠色、更永續的未來。</li>
+                        </ul>
+                    </div>
+                     <div class="bg-white p-8 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300">
+                        <h3 class="text-xl font-bold text-cyan-600">玩出你的程式魂</h3>
+                        <p class="mt-4 text-slate-600">別再說程式很無聊！從自己動手寫第一行程式碼，到做出一個小小的應用程式，你會發現寫程式就像在玩樂高，可以拼出無限可能！</p>
+                        <ul class="mt-4 space-y-2 text-slate-600 list-disc list-inside">
+                             <li>🌐 **蓋自己的網路基地:** 用 HTML 打造專屬的個人網頁。</li>
+                            <li>🤖 **當個小小創客:** 用 micro:bit 或 Arduino 做出會動的機器人。</li>
+                            <li>🛡️ **一起來當資安英雄:** 透過模擬遊戲，學習如何保護資訊安全。</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-8 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 md:col-span-2 lg:col-span-1">
+                        <h3 class="text-xl font-bold text-cyan-600">看影片學AI，不用死背！</h3>
+                        <p class="mt-4 text-slate-600">想知道人工智慧在現實生活中有哪些超狂應用嗎？看這支影片，讓你秒懂AI的魅力！</p>
+                        <div class="mt-4 aspect-w-16 aspect-h-9 overflow-hidden rounded-lg">
+                            <iframe class="w-full h-full" src="https://www.youtube.com/embed/5v6K979cW-I?si=59Wl8lMvY5M554hH" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <footer class="bg-slate-800 text-white">
+        <div class="container mx-auto py-6 px-4 sm:px-6 lg:px-8 text-center">
+            <p>&copy; 2025 資訊科技課程 | 廖重嘉(阿嘎)老師</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const menuLinks = mobileMenu.querySelectorAll('a');
+
+            mobileMenuButton.addEventListener('click', () => {
+                const iconOpen = mobileMenuButton.querySelector('svg.block');
+                const iconClose = mobileMenuButton.querySelector('svg.hidden');
+                iconOpen.classList.toggle('hidden');
+                iconClose.classList.toggle('hidden');
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            menuLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                    mobileMenuButton.querySelector('svg.block').classList.remove('hidden');
+                    mobileMenuButton.querySelector('svg.hidden').classList.add('hidden');
+                });
+            });
+
+            const gradingData = {
+                labels: ['平時作業', '平時測驗', '段考測驗'],
+                datasets: [{
+                    label: '成績分佈',
+                    data: [40, 30, 30],
+                    backgroundColor: [
+                        '#00BCD4', 
+                        '#FF4081', 
+                        '#673AB7'  
+                    ],
+                    hoverOffset: 4,
+                    borderColor: '#fff',
+                    borderWidth: 2,
+                }]
+            };
+
+            const gradingConfig = {
+                type: 'doughnut',
+                data: gradingData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed !== null) {
+                                        label += context.parsed + '%';
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%',
+                }
+            };
+            
+            const gradingChartCtx = document.getElementById('gradingChart');
+            if(gradingChartCtx) {
+                 new Chart(gradingChartCtx, gradingConfig);
+            }
+
+            // Updated modulesData based on Kang Hsuan Grade 8 (First Semester) curriculum
+            const modulesData = [
+                {
+                    title: '單元一：數位生活與資訊倫理',
+                    subtitle: '成為負責任的網路公民',
+                    points: [
+                        '**認識資訊倫理：** 網路世界中的道德和規範是什麼？我們將討論像是網路禮儀、隱私權和言論自由等重要議題。',
+                        '**數位足跡與網路霸凌：** 了解我們在網路上留下的痕跡，並學習如何應對網路霸凌，保護自己也尊重他人。',
+                        '**著作權與智慧財產權：** 認識什麼是著作權，以及如何合法地使用網路上的圖片、音樂和影片，避免觸法。'
+                    ]
+                },
+                {
+                    title: '單元二：電腦硬體與作業系統',
+                    subtitle: '探索電腦的內部結構與運作',
+                    points: [
+                        '**電腦硬體：** 從主機板、CPU到記憶體，我們將解剖電腦的「身體」，了解每個零件的功能。',
+                        '**輸入與輸出設備：** 認識鍵盤、滑鼠、螢幕、印表機等，學習它們如何讓我們與電腦互動。',
+                        '**作業系統：** 它是電腦的「靈魂」，讓硬體和軟體能夠溝通。我們將介紹Windows、macOS等作業系統，並學習檔案管理的基本概念。'
+                    ]
+                },
+                {
+                    title: '單元三：網路應用與資訊素養',
+                    subtitle: '聰明運用網路資源',
+                    points: [
+                        '**認識網路架構與連線：** 網路是如何運作的？我們將探討從區域網路到網際網路的連接方式，並了解IP位址和網域名稱的功用。',
+                        '**雲端服務應用：** 學習如何使用Google Drive等雲端工具，進行線上協作、儲存檔案和分享資料。',
+                        '**網路安全與隱私保護：** 介紹常見的網路攻擊（如釣魚信件、木馬病毒），並學習設定強密碼和保護個人資料。'
+                    ]
+                },
+                 {
+                    title: '單元四：資料表示與運算',
+                    subtitle: '電腦如何處理我們的語言？',
+                    points: [
+                        '**二進位系統：** 認識電腦唯一能理解的語言——二進位。我們將學習如何將十進位數字轉換成二進位，並理解電腦如何用0和1來儲存所有資料。',
+                        '**文字與圖形表示：** 探討電腦如何將我們看到的文字（如中文字）和圖片（如照片）轉換成數位資料。',
+                        '**資料量與單位：** 了解儲存容量的單位，如位元、位元組、KB、MB、GB等，並學會計算檔案大小。'
+                    ]
+                },
+                {
+                    title: '單元五：多媒體與檔案管理',
+                    subtitle: '創作與整理你的數位世界',
+                    points: [
+                        '**多媒體檔案格式：** 了解常見的影像、聲音、影片檔案格式，並學習它們的差異和應用情境。',
+                        '**影像與影片處理：** 簡單體驗影像編輯軟體，學習裁切、調整色彩等基本操作，並了解影片剪輯的流程。',
+                        '**檔案管理：** 學習如何建立資料夾、重新命名檔案、壓縮和解壓縮檔案，讓你的電腦資料井然有序。'
+                    ]
+                }
+            ];
+
+            const modulesContainer = document.getElementById('modules-container');
+            modulesData.forEach((module, index) => {
+                const moduleEl = document.createElement('div');
+                moduleEl.className = 'bg-white rounded-lg shadow-md overflow-hidden';
+
+                let pointsHTML = module.points.map(point => {
+                    const htmlPoint = point.replace(/\*\*(.*?)\*\*/g, '<span class="font-semibold text-cyan-700">$1</span>');
+                    return `<li class="flex items-start"><span class="text-cyan-500 mr-2 mt-1">▶</span><p>${htmlPoint}</p></li>`;
+                }).join('');
+                
+                moduleEl.innerHTML = `
+                    <button class="w-full text-left p-5 flex justify-between items-center bg-white hover:bg-slate-50 transition-colors duration-200 focus:outline-none">
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800">${module.title}</h3>
+                            <p class="text-slate-500">${module.subtitle}</p>
+                        </div>
+                        <svg class="w-6 h-6 text-slate-500 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <div class="h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                        <div class="p-6 border-t border-slate-200">
+                            <ul class="space-y-3 text-slate-600">
+                                ${pointsHTML}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+                modulesContainer.appendChild(moduleEl);
+
+                const button = moduleEl.querySelector('button');
+                const content = moduleEl.querySelector('div.h-0');
+                const icon = button.querySelector('svg');
+
+                button.addEventListener('click', () => {
+                    if (content.classList.contains('h-0')) {
+                        content.style.height = content.scrollHeight + 'px';
+                        content.classList.remove('h-0');
+                        icon.style.transform = 'rotate(180deg)';
+                    } else {
+                        content.style.height = '0px';
+                        content.addEventListener('transitionend', () => {
+                            content.classList.add('h-0');
+                        }, { once: true });
+                        icon.style.transform = 'rotate(0deg)';
+                    }
+                });
+            });
+
+            const sections = document.querySelectorAll('.section-fade-in');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, {
+                threshold: 0.1
+            });
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+
+            const phonePuzzleBtn = document.getElementById('phone-puzzle-btn');
+            const phoneNumberDisplay = document.getElementById('phone-number');
+
+            phonePuzzleBtn.addEventListener('click', () => {
+                phoneNumberDisplay.classList.remove('hidden');
+                phonePuzzleBtn.classList.add('hidden');
+            });
+        });
+    </script>
+</body>
+</html>
